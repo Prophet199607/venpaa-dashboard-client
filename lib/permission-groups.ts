@@ -54,7 +54,11 @@ export const USER_MANAGEMENT = [
 
 export const SALES_OPERATIONS = ["cashier", "salesman", "manage discount"];
 
-export const ORDERS = ["view order", "update order"];
+export const ORDERS = [
+  "view order",
+  "update order",
+  "view pending-order-payload",
+];
 
 export const REPORTS = [
   "pos-sales-summary-report",

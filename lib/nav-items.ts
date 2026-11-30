@@ -46,6 +46,7 @@ import {
   TrendingUp,
   Landmark,
   BellRing,
+  ClockAlert,
 } from "lucide-react";
 
 export type NavItem = {
@@ -331,6 +332,12 @@ export const navSections: NavSection[] = [
         label: "Orders",
         icon: ShoppingBag,
         href: "/dashboard/orders",
+        permission: "view order",
+      },
+      {
+        label: "Pending Orders",
+        icon: ClockAlert,
+        href: "/dashboard/orders/pending",
         permission: "view order",
       },
     ],
