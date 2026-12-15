@@ -49,6 +49,7 @@ interface PosSalesSummary {
   PosGross_Sales: string | number;
   PosRefund_Tot: string | number;
   PosRefund_No: number;
+  PosExchange_Tot?: string | number;
   PosVoid_Tot: string | number;
   PosVoid_No: number;
   PosError_Tot: string | number;
@@ -460,7 +461,7 @@ export default function DayEndModal({ isOpen, onClose }: DayEndModalProps) {
                         <th className="p-3 text-right font-medium">
                           Gross Sales
                         </th>
-                        <th className="p-3 text-right font-medium">Refunds</th>
+                        <th className="p-3 text-right font-medium">Returns</th>
                         <th className="p-3 text-right font-medium">
                           Discounts
                         </th>
@@ -497,7 +498,7 @@ export default function DayEndModal({ isOpen, onClose }: DayEndModalProps) {
                             {formatCurrency(unit.PosGross_Sales)}
                           </td>
                           <td className="p-3 text-right text-rose-500">
-                            {formatCurrency(unit.PosRefund_Tot)}
+                            {formatCurrency(unit.PosExchange_Tot ?? 0)}
                           </td>
                           <td className="p-3 text-right text-amber-600">
                             {formatCurrency(unit.PosDiscount_Tot)}

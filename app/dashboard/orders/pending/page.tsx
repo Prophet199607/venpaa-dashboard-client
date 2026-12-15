@@ -14,8 +14,10 @@ import { nodeApi } from "@/utils/api-node";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { usePermissions } from "@/context/permissions";
 import { DataTable } from "@/components/ui/data-table";
 import ViewPendingOrder from "@/components/model/order/view-pending-order";
+import MarkOrderPaidModal from "@/components/model/order/mark-order-paid-modal";
 import Loader from "@/components/ui/loader";
 import {
   ClockAlert,
@@ -112,6 +114,8 @@ function StatusCountBadge({ count }: { count: number }) {
 
 function PendingOrdersContent() {
   const { toast } = useToast();
+  const { hasPermission } = usePermissions();
+  const canMarkAsPaid = hasPermission("mark pending-order-paid");
   const [fetching, setFetching] = useState(false);
   const [orders, setOrders] = useState<PendingOrder[]>([]);
 
@@ -136,13 +140,30 @@ function PendingOrdersContent() {
     orderId: "",
   });
 
+  // Dialog state for marking pending order as paid
+  const [markPaidDialog, setMarkPaidDialog] = useState<{
+    isOpen: boolean;
+    order: PendingOrder | null;
+  }>({
+    isOpen: false,
+    order: null,
+  });
+
   const handleView = useCallback((id: string) => {
     setViewDialog({ isOpen: true, orderId: id });
   }, []);
 
+  const handleMarkPaid = useCallback((order: PendingOrder) => {
+    setMarkPaidDialog({ isOpen: true, order });
+  }, []);
+
   const tableColumns = useMemo(
-    () => getPendingOrderColumns(handleView),
-    [handleView],
+    () =>
+      getPendingOrderColumns(
+        handleView,
+        canMarkAsPaid ? handleMarkPaid : undefined,
+      ),
+    [handleView, handleMarkPaid, canMarkAsPaid],
   );
 
   // Fetch locations once
@@ -306,13 +327,7 @@ function PendingOrdersContent() {
 
       return true;
     });
-  }, [
-    orders,
-    paymentStatusTab,
-    activeType,
-    activeSource,
-    activePaymentType,
-  ]);
+  }, [orders, paymentStatusTab, activeType, activeSource, activePaymentType]);
 
   // Overall totals / KPI metrics
   const totalAmount = useMemo(() => {
@@ -739,12 +754,28 @@ function PendingOrdersContent() {
         </CardContent>
       </Card>
 
-      {/* ── Read-Only Order Details Dialog ── */}
+      {/* ── Pending Order Details Dialog ── */}
       <ViewPendingOrder
         isOpen={viewDialog.isOpen}
         onClose={() => setViewDialog({ isOpen: false, orderId: "" })}
         orderId={viewDialog.orderId}
+        onUpdate={fetchOrders}
       />
+
+      {/* ── Mark Order as Paid Modal (Super Admin Permission) ── */}
+      {canMarkAsPaid && (
+        <MarkOrderPaidModal
+          isOpen={markPaidDialog.isOpen}
+          onClose={() => setMarkPaidDialog({ isOpen: false, order: null })}
+          orderId={
+            markPaidDialog.order
+              ? String(markPaidDialog.order.order_id || markPaidDialog.order.id)
+              : ""
+          }
+          initialOrder={markPaidDialog.order}
+          onSuccess={fetchOrders}
+        />
+      )}
     </div>
   );
 }

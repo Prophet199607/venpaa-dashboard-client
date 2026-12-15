@@ -87,6 +87,7 @@ export function getPaymentStatusConfig(status?: string | null) {
 
 export const getPendingOrderColumns = (
   onView: (id: string) => void,
+  onMarkPaid?: (order: PendingOrder) => void,
 ): ColumnDef<PendingOrder>[] => [
   {
     accessorKey: "order_id",
@@ -287,11 +288,25 @@ export const getPendingOrderColumns = (
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-[120px]">
+          <DropdownMenuContent
+            align="end"
+            className={onMarkPaid ? "w-[160px]" : "w-[120px]"}
+          >
             <DropdownMenuItem onSelect={() => onView(orderId)}>
               <Eye className="mr-2 h-4 w-4" />
               View
             </DropdownMenuItem>
+            {onMarkPaid &&
+              String(row.original.payment_status || "").toLowerCase() !==
+                "success" && (
+                <DropdownMenuItem
+                  onSelect={() => onMarkPaid(row.original)}
+                  className="text-emerald-600 dark:text-emerald-400 focus:text-emerald-700 dark:focus:text-emerald-300"
+                >
+                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                  Mark as Paid
+                </DropdownMenuItem>
+              )}
           </DropdownMenuContent>
         </DropdownMenu>
       );

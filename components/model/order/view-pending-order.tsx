@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Loader from "@/components/ui/loader";
+import MarkOrderPaidModal from "@/components/model/order/mark-order-paid-modal";
 import {
   Box,
   User,
@@ -22,6 +23,7 @@ import {
   Gift,
   AlertTriangle,
   AlertCircle,
+  CheckCircle2,
   Copy,
   Check,
   ChevronDown,
@@ -36,20 +38,24 @@ interface ViewPendingOrderProps {
   isOpen: boolean;
   onClose: () => void;
   orderId: string;
+  onUpdate?: () => void;
 }
 
 export default function ViewPendingOrder({
   isOpen,
   onClose,
   orderId,
+  onUpdate,
 }: ViewPendingOrderProps) {
   const { hasPermission } = usePermissions();
   const canViewRawPayload = hasPermission("view pending-order-payload");
+  const canMarkAsPaid = hasPermission("mark pending-order-paid");
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showRawPayload, setShowRawPayload] = useState(false);
   const [copiedPayload, setCopiedPayload] = useState(false);
+  const [markPaidOpen, setMarkPaidOpen] = useState(false);
 
   const fetchOrder = useCallback(
     async (mounted = true) => {
@@ -213,12 +219,14 @@ export default function ViewPendingOrder({
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>
                   <strong>Notice:</strong> This order has an unconfirmed payment
-                  status (<strong>{paymentStatus}</strong>). It is displayed
-                  here for reference and inquiry purposes only.
+                  status (<strong>{paymentStatus}</strong>).{" "}
+                  {canMarkAsPaid
+                    ? "Review gateway diagnostics or verify payment details to mark as paid."
+                    : "It is displayed here for reference and inquiry purposes only."}
                 </span>
               </div>
               <span className="text-[11px] shrink-0 uppercase tracking-wider">
-                Read-Only
+                {canMarkAsPaid ? "Resolution Ready" : "Read-Only"}
               </span>
             </div>
 
@@ -704,12 +712,36 @@ export default function ViewPendingOrder({
         ) : null}
 
         {/* Footer */}
-        <div className="p-3 bg-white dark:bg-neutral-900 border-t border-neutral-100 dark:border-neutral-800 flex justify-end shrink-0">
+        <div className="p-3 bg-white dark:bg-neutral-900 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-end gap-2 shrink-0">
+          {canMarkAsPaid && data && paymentStatus !== "success" && (
+            <Button
+              size="sm"
+              onClick={() => setMarkPaidOpen(true)}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5"
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              Mark as Paid
+            </Button>
+          )}
           <Button variant="outline" size="sm" onClick={onClose}>
             Close
           </Button>
         </div>
       </DialogContent>
+
+      {canMarkAsPaid && (
+        <MarkOrderPaidModal
+          isOpen={markPaidOpen}
+          onClose={() => setMarkPaidOpen(false)}
+          orderId={String(data?.order_id || orderId)}
+          initialOrder={data}
+          onSuccess={() => {
+            setMarkPaidOpen(false);
+            onUpdate?.();
+            onClose();
+          }}
+        />
+      )}
     </Dialog>
   );
 }

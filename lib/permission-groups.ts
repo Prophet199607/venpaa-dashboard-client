@@ -58,6 +58,7 @@ export const ORDERS = [
   "view order",
   "update order",
   "view pending-order-payload",
+  "mark pending-order-paid",
 ];
 
 export const REPORTS = [
